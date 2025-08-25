@@ -1,0 +1,68 @@
+vim.opt.number = true
+vim.opt.mouse = 'a'
+
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+
+vim.opt.hlsearch = false
+
+vim.opt.wrap = true
+vim.opt.breakindent = true
+
+vim.opt.tabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.expandtab = false
+
+
+-- color scheme
+vim.opt.termguicolors = true
+
+
+-- Buffer-local LSP keymaps (Neovim 0.11)
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
+  callback = function(ev)
+    local bufnr = ev.buf
+    local map = function(mode, lhs, rhs, desc)
+      vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
+    end
+
+    -- Goto/peek
+    map("n", "gd", vim.lsp.buf.definition,        "LSP: Go to definition")
+    map("n", "gD", vim.lsp.buf.declaration,       "LSP: Go to declaration")
+    map("n", "gi", vim.lsp.buf.implementation,    "LSP: Go to implementation")
+    map("n", "gy", vim.lsp.buf.type_definition,   "LSP: Go to type definition")
+    map("n", "gr", vim.lsp.buf.references,        "LSP: List references")
+
+    -- Info
+    map("n", "K",  vim.lsp.buf.hover,             "LSP: Hover")
+    map("n", "gK", vim.lsp.buf.signature_help,    "LSP: Signature help")
+
+    -- Refactor / actions
+    map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "LSP: Code action")
+    map("n", "<leader>rn", vim.lsp.buf.rename,               "LSP: Rename")
+
+    -- Format
+    map("n", "<leader>f", function() vim.lsp.buf.format({ async = true }) end, "LSP: Format")
+    vim.bo[bufnr].formatexpr = "v:lua.vim.lsp.formatexpr()"
+
+    -- Diagnostics
+    map("n", "gl",  vim.diagnostic.open_float, "Diag: Line diagnostics")
+    map("n", "[d",  vim.diagnostic.goto_prev,  "Diag: Prev")
+    map("n", "]d",  vim.diagnostic.goto_next,  "Diag: Next")
+    map("n", "<leader>q", vim.diagnostic.setloclist, "Diag: To loclist")
+
+    -- Workspace (optional but handy)
+    map("n", "<leader>wa", vim.lsp.buf.add_workspace_folder,    "WS: Add folder")
+    map("n", "<leader>wr", vim.lsp.buf.remove_workspace_folder, "WS: Remove folder")
+    map("n", "<leader>wl", function()
+      print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+    end, "WS: List folders")
+
+    -- Inlay hints toggle (0.10+)
+    map("n", "<leader>uh", function()
+      local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
+      vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
+    end, "LSP: Toggle inlay hints")
+  end,
+})
