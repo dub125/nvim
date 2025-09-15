@@ -67,3 +67,27 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, "LSP: Toggle inlay hints")
   end,
 })
+
+
+
+-- Define custom diagnostic signs
+local signs = {
+  Error = " ",  -- or "✘"
+  Warn  = " ",  -- or "▲"
+  Hint  = " ",  -- or "💡"
+  Info  = " ",  -- or ""
+}
+
+for type, icon in pairs(signs) do
+  local hl = "DiagnosticSign" .. type
+  vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
+end
+
+
+vim.diagnostic.config({
+  virtual_text = true,   -- inline text
+  signs = true,          -- W/E in sign column
+  underline = true,      -- underline offending code
+  update_in_insert = false,
+  severity_sort = true,
+})
