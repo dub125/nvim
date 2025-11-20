@@ -69,7 +69,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 
-
 -- Define custom diagnostic signs
 local signs = {
   Error = " ",  -- or "✘"
@@ -91,4 +90,29 @@ vim.diagnostic.config({
   update_in_insert = false,
   severity_sort = true,
 })
+
+
+-- copilot
+-- Disable Copilot default <Tab> mapping so it doesn't fight Blink
+vim.g.copilot_no_tab_map = true
+
+-- Use <C-l> to accept Copilot suggestions in insert mode
+vim.keymap.set('i', '<C-J>', 'copilot#Accept("\\<CR>")', {
+          expr = true,
+          replace_keycodes = false
+})
+
+vim.keymap.set("n", "<leader>cc", function()
+  local status = vim.g.copilot_enabled
+
+  if status == 1 then
+    vim.cmd("Copilot disable")
+    vim.g.copilot_enabled = 0
+    print("Copilot OFF")
+  else
+    vim.cmd("Copilot enable")
+    vim.g.copilot_enabled = 1
+    print("Copilot ON")
+  end
+end, { desc = "Toggle Copilot" })
 
