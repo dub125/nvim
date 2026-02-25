@@ -117,20 +117,8 @@ vim.keymap.set("n", "<leader>cc", function()
 end, { desc = "Toggle Copilot" })
 
 
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
-  callback = function()
-    vim.opt_local.wrap = true
-    vim.opt_local.linebreak = true
-    vim.opt_local.textwidth = 0  -- Don't insert line breaks
-    -- Movement by visual lines
-    vim.keymap.set('n', 'j', 'gj', { buffer = true })
-    vim.keymap.set('n', 'k', 'gk', { buffer = true })
-  end,
-})
-
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-  pattern = "*.typ",
+  pattern = { "*.typ", "*.md" },
   callback = function()
     vim.opt_local.wrap = true
     vim.opt_local.linebreak = true
